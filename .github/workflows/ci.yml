@@ -1,0 +1,38 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sphere
+          POSTGRES_PASSWORD: sphere
+          POSTGRES_DB: projectsphere
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sphere"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.23', cache: false }
+      - working-directory: backend
+        run: go generate ./internal/ent && go mod tidy
+      - working-directory: backend
+        env:
+          DATABASE_URL: postgres://sphere:sphere@localhost:5432/projectsphere?sslmode=disable
+          JWT_SECRET: test-secret
+        run: go test ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - working-directory: frontend
+        run: CYPRESS_INSTALL_BINARY=0 npm install --no-audit --no-fund
+      - working-directory: frontend
+        run: npm run build
