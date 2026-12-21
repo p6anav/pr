@@ -1,4 +1,4 @@
-# ProjectSphere
+# Ps
 
 Multi-tenant Team & Resource Management Platform.
 Stack: Angular 18 • TypeScript • SCSS • Go 1.23 • Gin • Ent • PostgreSQL 16
